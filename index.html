@@ -1,0 +1,140 @@
+<!doctype html><html lang=fr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Dominos 12</title>
+<link rel="manifest" href="game.webmanifest"><link rel="icon" href="192.png"><link rel="apple-touch-icon" href="192.png"><meta name="theme-color" content="#073934"><meta name="description" content="Associez les dominos par paires de 12 points dans ce jeu gratuit en solitaire."><style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17655b,#073934 70%,#052b2a);color:#fff8df;font:16px system-ui;text-align:center;min-height:100vh;display:grid;place-items:center}
+main{width:min(94vw,84vh,560px);padding:22px 0}header,footer{display:flex;align-items:center;justify-content:space-between}
+h1{font:bold 32px Georgia;margin:0}b{color:#ffcd72}small{font-weight:bold;letter-spacing:1px}#track{display:flex;gap:4px;margin:16px 0 22px}i{height:5px;background:#ffffff29;flex:1;border-radius:6px}
+#board{display:grid;grid-template-columns:repeat(7,1fr);gap:min(1.55vw,9px)}button{font:inherit;cursor:pointer;color:inherit;border:none;background:none;touch-action:manipulation;padding:0}
+.tile{aspect-ratio:1/1.95;border-radius:12%;background:linear-gradient(120deg,#fffef5,#ebe3cd);box-shadow:0 3px #b7aa8c,0 6px 8px #001c2177;display:grid;align-content:center;position:relative}
+.tile:after{content:"";height:1px;background:#aa9e86;position:absolute;top:50%;left:9%;right:9%}
+svg{width:100%;fill:#102d32;display:block}.back{border:1px solid #50988e;background:repeating-linear-gradient(45deg,transparent 0 6px,#91d8c21c 6px 7px),repeating-linear-gradient(-45deg,#105049 0 6px,#24655b 6px 7px);box-shadow:inset 0 0 0 3px #104640,0 3px #032d2b;place-items:center}
+.back:after{display:none}.back span{color:#95ccaf;background:#104640;border:1px solid #549588;width:44%;aspect-ratio:1;transform:rotate(45deg);display:grid;place-items:center;font-size:12px}
+.on{transform:translateY(-6px);background:#ffcd72;outline:2px solid #fff0ba}.hint{outline:3px solid #ffcd72}
+p{min-height:44px;margin:12px 0;display:grid;place-items:center;font-weight:500}footer button{padding:13px 0;width:31.5%;background:#ffffff0d;border:1px solid #ffffff38;border-radius:14px;font-size:14px}
+#hint{background:#ffce77;color:#173f37;font-weight:bold}button:disabled{opacity:.42;cursor:default}#win{padding:20px;background:#ffce77;color:#113d36;border-radius:16px;font-weight:bold}
+
+body{background:radial-gradient(ellipse at 45% 28%,#1c6d5c,#063832 72%,#042723)}
+main{width:min(93vw,74vh,510px);padding:12px 0}
+#bar{display:flex;align-items:center;justify-content:space-between;font-size:14px;margin-top:12px;color:#c8e8d7;font-variant-numeric:tabular-nums}
+#bar button,#more{min-height:38px;color:#ffda95;font-weight:bold}
+#track{margin:6px 0 20px}#more{margin-top:8px;color:#c8e8d7;font-size:13px}
+#sheet{position:fixed;inset:0;background:#021f20e8;z-index:4;padding:6vh 4vw}
+article{margin:auto;background:#fff9e9;color:#143932;padding:0 18px 22px;border-radius:20px;max-width:450px;max-height:88vh;overflow:auto;text-align:left}
+article button{background:#135349;color:white;border-radius:12px;padding:12px}
+#close{float:right;position:sticky;top:8px;margin:8px 0 0 8px}
+article p{display:block;font-weight:400;line-height:1.45;min-height:0}
+#win{margin:36px auto 12px}#msg{margin:8px 0}
+@media(max-height:650px){main{padding:6px 0;width:min(93vw,68vh)}#bar,#more{margin:0}#msg{min-height:28px}}
+@media(orientation:landscape) and (max-height:520px){main{width:min(90vw,400px)}}
+#share{margin-left:10px;color:#ffda95;font-weight:600;font-size:14px;min-height:40px}#more{font-size:14px}body{min-height:100svh}main{width:min(93vw,71svh,510px)}.tile.on{box-shadow:0 4px #c48a31,0 0 16px #ffd07550}button:active{opacity:.8}article a{color:#105448;font-weight:650}</style>
+<main><header><h1>Dominos <b>12</b></h1><small id=count></small></header><div id=bar><span id=time>00:00</span><span id=best></span><button id=sound>Son actif</button></div><div id=track></div>
+<div id=board></div><button id=win hidden>Bravo ! Rejouer</button>
+<p id=msg aria-live=polite></p><footer><button id=undo>↶ Annuler</button><button id=hint>Indice</button><button id=fresh>Nouvelle</button></footer><button id=more>Règles · Records · Confidentialité</button> <button id=share>Partager</button></main>
+<div id=sheet hidden><article><button id=close>Fermer</button>
+<h2>Comment jouer ?</h2><p>Choisissez deux dominos visibles totalisant 12 points. Par exemple, 2 + 3 sur le premier et 1 + 6 sur le second font 12. Une moitié vide vaut zéro. Touchez à nouveau un domino pour le désélectionner.</p>
+<p>Chaque paire disparaît et révèle les pièces suivantes. Retirez les 14 paires pour gagner. Le chronomètre démarre au premier choix.</p>
+<h2>Vos meilleurs temps</h2><div id=records></div>
+<h2>Sur votre téléphone</h2><p>Dans Chrome, ouvrez le menu ⋮ et choisissez « Ajouter à l’écran d’accueil ». Sur iPhone, utilisez le menu de partage de Safari puis « Sur l’écran d’accueil ».</p><h2>Confidentialité</h2><p>Dominos 12 par ERRAIS. Votre partie, vos records et le réglage sonore restent dans ce navigateur. Effacez les données du site pour les supprimer. Ce jeu ne contient ni publicité ni suivi publicitaire.</p><p><a href="./confidentialite.html">Confidentialité et assistance · ERRAIS</a></p></article></div>
+<script>
+const el=id=>document.getElementById(id),sum=t=>t[0]+t[1],ids=[0,1,2,3,4,5,6]
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function moves(c){
+ let m=[]
+ for(let i of ids)for(let j of ids)if(j>i&&c[i].length&&c[j].length&&sum(c[i][0])+sum(c[j][0])===12)m.push([i,j])
+ return m
+}
+function take(c,p){return c.map((a,i)=>p.includes(i)?a.slice(1):a)}
+function safe(c,seen){
+ let k=c.map(a=>a.length).join('')
+ if(seen.has(k)||k==='0000000')return true
+ seen.add(k)
+ let m=moves(c)
+ return m.length>0&&m.every(p=>safe(take(c,p),seen))
+}
+function deal(){
+ let g=Array.from({length:13},()=>[])
+ for(let a of ids)for(let b of ids)if(a<=b)g[a+b].push([a,b])
+ g.forEach(shuffle)
+ let pairs=[]
+ for(let a of ids)while(g[a].length)pairs.push(shuffle([g[a].pop(),g[12-a].pop()]))
+ for(;;){
+ let c=ids.map(()=>[]),order=[]
+ for(let r=0;r<4;r++)order.push(...shuffle(ids.slice()))
+ shuffle(pairs).forEach(([a,b],i)=>{c[order[2*i]].push(a);c[order[2*i+1]].push(b)})
+ if(safe(c,new Set()))return c
+ }
+}
+let cols,hist,sel=null,seconds=0,running=false,scores=[],sound=true,audio
+function fmt(n){return String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0')}
+function save(){try{localStorage.setItem('errais-dominos12-v1',JSON.stringify({cols,hist,seconds,running,scores,sound}))}catch(e){}}
+function tone(hz){
+ if(!sound)return
+ try{
+ audio=audio||new AudioContext()
+ audio.resume()
+ let o=audio.createOscillator(),g=audio.createGain()
+ o.frequency.value=hz;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.25)
+ o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.26)
+ }catch(e){}
+}
+setInterval(()=>{if(running&&!document.hidden&&el('sheet').hidden){seconds++;el('time').textContent=fmt(seconds);save()}},1000)
+el('more').onclick=()=>{el('records').textContent=scores.map(fmt).join('  ·  ')||'Terminez une première partie.';el('sheet').hidden=false}
+el('close').onclick=()=>el('sheet').hidden=true
+el('share').onclick=async()=>{
+ const url=new URL('./',location.href).href
+ try{if(navigator.share)return await navigator.share({title:'Dominos 12',url})
+ await navigator.clipboard.writeText(url)
+ el('share').textContent='Lien copié'
+ setTimeout(()=>el('share').textContent='Partager',1800)
+ }catch(e){if(e.name!=='AbortError')prompt('Copiez ce lien',url)}
+}
+el('sound').onclick=()=>{sound=!sound;el('sound').textContent=sound?'Son actif':'Son coupé';tone(550);save()}
+function face(n){return '<svg viewBox="0 0 40 38">'+['','4','08','048','0268','02468','023568'][n].split('').map(i=>'<circle cx="'+(9+i%3*11)+'" cy="'+(8+Math.floor(i/3)*11)+'" r="3.65"/>').join('')+'</svg>'}
+function render(note,mark=[]){
+ let n=hist.length
+ if(n===14)running=false
+ save()
+ el('sound').textContent=sound?'Son actif':'Son coupé'
+ el('time').textContent=fmt(seconds)
+ el('best').textContent='Record  '+(scores.length?fmt(scores[0]):'—')
+
+ document.querySelector('footer').style.display=n===14?'none':'flex'
+ el('count').textContent=n+' / 14 PAIRES'
+ el('track').innerHTML='<i style="background:#ffcd72"></i>'.repeat(n)+'<i></i>'.repeat(14-n)
+ el('win').hidden=n!==14
+ el('undo').disabled=!n
+ el('hint').disabled=n===14
+ el('msg').textContent=n===14?'Les 28 dominos ont été retirés !':note||'Associez deux dominos pour faire 12.'
+ let grid=el('board');grid.innerHTML=''
+ if(n===14)return
+ for(let r=0;r<4;r++)for(let i of ids){
+ let t=cols[i][r],d=document.createElement(t&&!r?'button':'div')
+ if(t){
+ d.className='tile '+(r?'back':i===sel?'on':mark.includes(i)?'hint':'')
+ d.innerHTML=r?'<span>◆</span>':t.map(face).join('')
+ if(!r){d.setAttribute('aria-label','Domino '+t.join(' et '));d.onclick=()=>pick(i)}
+ }
+ grid.appendChild(d)
+ }
+}
+function pick(i){
+ running=true; if(sel===i){sel=null;render();return}
+ let a=sum(cols[i][0])
+ if(sel===null){tone(420);sel=i;render(a+' + ? = 12');return}
+ let b=sum(cols[sel][0])
+ if(a+b===12){hist.push(cols);cols=take(cols,[sel,i]);tone(740)
+ if(hist.length===14){scores.push(seconds);scores.sort((a,b)=>a-b);scores=scores.slice(0,5);setTimeout(()=>tone(990),160)}
+ }else tone(185)
+ sel=null
+ render(b+' + '+a+' = '+(a+b)+(a+b===12?'  ✓':' · Réessayez'))
+}
+function start(){seconds=0;running=false;cols=deal();hist=[];sel=null;render()}
+el('hint').onclick=()=>{let m=moves(cols),p=m.find(x=>x.includes(sel))||m[0];sel=null;render('Essayez les deux dominos dorés.',p)}
+el('undo').onclick=()=>{cols=hist.pop();sel=null;render()}
+el('fresh').onclick=()=>{if(!hist.length||hist.length===14||confirm('Abandonner cette partie ?'))start()}
+el('win').onclick=start
+try{
+ let d=JSON.parse(localStorage.getItem('errais-dominos12-v1'))
+ ;({cols,hist,seconds,running,scores,sound}=d)
+ render()
+}catch(e){start()}
+</script></html>
